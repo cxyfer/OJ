@@ -22,12 +22,12 @@ class Solution1:
 
         ans = []
         for l, r in merged:
-            if r < freeStart or l > freeEnd:
+            if r < freeStart or freeEnd < l:
                 ans.append([l, r])
             else:
                 if l < freeStart:
                     ans.append([l, freeStart - 1])
-                if r > freeEnd:
+                if freeEnd < r:
                     ans.append([freeEnd + 1, r])
         return ans
 
@@ -38,12 +38,12 @@ class Solution2:
         ans = []
 
         def add(l, r):
-            if r < freeStart or l > freeEnd:
+            if r < freeStart or freeEnd < l:
                 ans.append([l, r])
             else:
                 if l < freeStart:
                     ans.append([l, freeStart - 1])
-                if r > freeEnd:
+                if freeEnd < r:
                     ans.append([freeEnd + 1, r])
 
         left, right = intervals[0]
