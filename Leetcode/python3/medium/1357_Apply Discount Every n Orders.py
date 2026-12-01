@@ -13,14 +13,14 @@ class Cashier:
     def __init__(self, n: int, discount: int, products: list[int], prices: list[int]):
         self.n = n
         self.cnt = 0
-        self.discount = discount
+        self.discount = 1 - discount / 100
         self.priceMap = {p: price for p, price in zip(products, prices)}
 
     def getBill(self, product: list[int], amount: list[int]) -> float:
         self.cnt += 1
         total = sum(self.priceMap[p] * a for p, a in zip(product, amount))
         if self.cnt % self.n == 0:
-            total *= (100 - self.discount) / 100
+            total *= self.discount
         return total
 
 
