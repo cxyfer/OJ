@@ -1,9 +1,12 @@
 #
-# @lc app=leetcode.cn id=263 lang=python3
+# @lc app=leetcode id=263 lang=python3
 #
-# [263] 丑数
+# [263] Ugly Number
 #
 
+# @lcpr-template-start
+from preImport import *
+# @lcpr-template-end
 # @lc code=start
 class Solution:
     def isUgly(self, n: int) -> bool:
