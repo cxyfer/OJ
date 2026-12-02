@@ -6,10 +6,7 @@
 
 
 # @lcpr-template-start
-from re import S
-
 from preImport import *
-
 # @lcpr-template-end
 """
 子陣列 [l, r] 滿足條件，等同於 cnt_target - cnt_other > 0，
@@ -24,8 +21,6 @@ Hint1: ||子陣列 [l, r] 滿足條件，等同於 cnt_target - cnt_other > 0，
 Hint2: ||寫成前綴和後，對於右端點 r，我們能不能維護有多少個滿足 l < r 且 s[l - 1] < s[r] 的左端點？||
 Hint3: ||這個問題是二維偏序問題，此類問題的經典是求逆序對，可以使用 BIT 來維護、或是在 Merge Sort 的過程中維護||
 """
-
-
 # @lc code=start
 class BIT:  # PURQ, 1-based
     __slots__ = ["tree"]
