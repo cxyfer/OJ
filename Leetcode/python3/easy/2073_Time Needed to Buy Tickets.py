@@ -12,7 +12,7 @@ from preImport import *
 class Solution:
     def timeRequiredToBuy(self, tickets: List[int], k: int) -> int:
         target = tickets[k]
-        return sum(min(t, (target - 1) if i > k else target) for i, t in enumerate(tickets))
+        return sum(min(t, target if i <= k else (target - 1)) for i, t in enumerate(tickets))
 # @lc code=end
 
 sol = Solution()
