@@ -93,7 +93,7 @@ void solve() {
 
         UnionFind uf(n + k + 1);
         int idx = 0;
-        int tgt = n + __builtin_popcount(msk);
+        int tgt = n + __builtin_popcount(msk) - 1;
         for (auto& [u, v, w] : edges) {
             if (v > n && !vis[v - n]) continue;
             if (uf.unionSet(u, v)) {
