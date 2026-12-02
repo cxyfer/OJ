@@ -19,7 +19,7 @@ Similar:
 - 4127. Maximum Billboard Revenue
 """
 # @lc code=start
-class Solution:
+class Solution1:
     def longestSubarray(self, nums: List[int]) -> int:
         n = len(nums)
         groups = []
@@ -31,7 +31,7 @@ class Solution:
             groups.append((st, i))
             i += 1
         ans = min(n, max(r - l + 2 for l, r in groups))
-        
+
         L = [0] * n
         R = [0] * n
         for l, r in groups:
@@ -42,6 +42,70 @@ class Solution:
             if nums[i - 1] <= nums[i + 1]:
                 ans = max(ans, R[i + 1] - L[i - 1] + 1)
         return ans
+
+
+class Solution2:
+    def longestSubarray(self, nums: List[int]) -> int:
+        n = len(nums)
+        pre = [1] * n
+        for i in range(1, n):
+            if nums[i - 1] <= nums[i]:
+                pre[i] = pre[i - 1] + 1
+
+        suf = [1] * n
+        for i in range(n - 2, -1, -1):
+            if nums[i] <= nums[i + 1]:
+                suf[i] = suf[i + 1] + 1
+
+        ans = min(n, max(pre) + 1)
+        for i in range(1, n - 1):
+            if nums[i - 1] <= nums[i + 1]:
+                ans = max(ans, pre[i - 1] + 1 + suf[i + 1])
+        return ans
+
+
+class Solution3:
+    def longestSubarray(self, nums: List[int]) -> int:
+        n = len(nums)
+        ans = pre_len = i = 0
+        while i < n:
+            st = i
+            while i + 1 < n and nums[i] <= nums[i + 1]:
+                i += 1
+            cur = i - st + 1
+            ans = max(ans, min(n, cur + 1))
+            if st > 0 and ((pre_len == 1 or nums[st - 2] <= nums[st]) or (cur == 1 or nums[st - 1] <= nums[st + 1])):
+                ans = max(ans, pre_len + cur)
+            pre_len = cur
+            i += 1
+        return ans
+
+
+class Solution4:
+    def longestSubarray(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n <= 2:
+            return n
+        # f[i][0]: 以 i 結尾、未修改任何元素的最長長度
+        # f[i][1]: 以 i 結尾、修改過某個 < i 的元素（nums[i] 未修改）的最長長度
+        f = [[0, 0] for _ in range(n)]
+        f[0][0] = 1
+        ans = 2
+        for i in range(1, n):
+            f[i][0] = f[i - 1][0] + 1 if nums[i - 1] <= nums[i] else 1
+            f[i][1] = 2  # 將 nums[i - 1] 改為 nums[i]，形成子陣列 [i - 1, i]
+            if nums[i - 1] <= nums[i]:
+                f[i][1] = max(f[i][1], f[i - 1][1] + 1)
+            if i >= 2 and nums[i - 2] <= nums[i]:
+                f[i][1] = max(f[i][1], f[i - 2][0] + 2)
+            ans = max(ans, f[i][0], f[i][1], f[i - 1][0] + 1)
+        return ans
+
+
+# Solution = Solution1
+# Solution = Solution2
+# Solution = Solution3
+Solution = Solution4
 # @lc code=end
 sol = Solution()
 print(sol.longestSubarray([1,2,3,1,2]))  # 4
