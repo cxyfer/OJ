@@ -1,5 +1,6 @@
 .cph/
-.cph-ng/
+.cph-ng/*
+!.cph-ng/customPath.js
 
 .vscode/
 __pycache__/
@@ -11,6 +12,7 @@ Leetcode/.lcpr_data/
 !.gitignore
 !.clang-format
 !README.md
+!.cph-ng/
 tempCodeRunnerFile.*
 input.txt
 output.txt
