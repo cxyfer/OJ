@@ -19,16 +19,18 @@ class Solution:
         ans = 0
         for b in range(B, -1, -1):
             tgt = ans | (1 << b)
+
             def cost(x):
                 if (x & tgt) == tgt:
                     return 0
                 else:
                     msb = (tgt & ~x).bit_length() - 1
                     y = ((x >> msb) + 1) << msb
-                    y |= (tgt & ((1 << msb) - 1))
+                    y |= tgt & ((1 << msb) - 1)
                     return y - x
+
             if sum(sorted(cost(x) for x in nums)[:m]) <= k:
-                ans |= (1 << b)
+                ans |= 1 << b
         return ans
 # @lc code=end
 
