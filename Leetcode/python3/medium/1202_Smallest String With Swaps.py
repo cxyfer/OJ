@@ -15,6 +15,7 @@ class Solution:
 
         # DSU
         fa = list(range(n))
+        sz = [1] * n
 
         def find(x: int) -> int:
             if fa[x] != x:
@@ -25,7 +26,10 @@ class Solution:
             fx, fy = find(x), find(y)
             if fx == fy:
                 return
+            if sz[fx] < sz[fy]:
+                fx, fy = fy, fx
             fa[fy] = fx
+            sz[fx] += sz[fy]
 
         for a, b in pairs:
             union(a, b)
@@ -38,9 +42,8 @@ class Solution:
         for comp in comps:
             if not comp:
                 continue
-            vals = sorted(s[i] for i in comp)
-            for i, v in zip(comp, vals):
-                ans[i] = v
+            for i, ch in zip(comp, sorted(s[i] for i in comp)):
+                ans[i] = ch
 
         return "".join(ans)
 # @lc code=end
