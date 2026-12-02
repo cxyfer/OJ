@@ -12,7 +12,7 @@ from preImport import *
 試填法 + 組合數學
 
 用試填法，並計算當嘗試在第 i 位填寫 ch 時，後續部分有多少種排列方式 perm，
-若 perm < k，則說明第 i 位需要填 ch，否則代表方案數不足，需要填後續的其他字元。
+若 k <= perm，則說明第 i 位需要填 ch，否則代表方案數不足，需要將 k 減去 perm 並嘗試後續的其他字元。
 
 那如何計算 perm 呢？
 從組合數學可以得知，若總共有 m 個字元，且每個字元的數量分別為 a1, a2, ..., an，則排列方式總數為：
@@ -20,10 +20,10 @@ from preImport import *
 
 1. 方法一：BigInt
 但 m 最大可以到 5000，若每次都重新計算 perm 需要很多次 BigInt 的乘除法，會導致 TLE。
-注意到每次試填後會變化的只有 m => m - 1，且某個字元的數量 a_i => a_i - 1，因此可以透過僅計算這兩項的變化來更新 perm 。
-需要注意的是：
-- 在更新分子的 m! 時，不能直接除以 m!，這是因為分子的 m! 可能已經被分母的某個 a_i! 消掉了，若直接除以 m! 會導致計算錯誤。直接計算 m 的變化即可。
-- 類似地，也需要在更新分母的 cnt[ch]! 時，把整除的部分放在最後
+注意到每次試填後會變化的只有 m => m - 1，且某個字元的數量 a_i => a_i - 1，因此可以直接增量更新 perm：
+- 放入 ch 時：perm = perm * cnt[ch] // m
+- 退回 ch 時：perm = perm * (m + 1) // (cnt[ch] + 1)
+只需各乘除一個不超過 m 的小整數，且先乘後除保證整除，無需再乘除大數階乘。
 
 2. 方法二：組合數的計算技巧
 上述方法需要用到 BigInt，那有沒有辦法不用 BigInt 呢？
@@ -74,20 +74,15 @@ class Solution1:
 
         def update(ch: str, delta: int):
             nonlocal perm, m
-            # 更新分母的 cnt[ch]!
-            perm *= fact[cnt[ch]]
-            cnt[ch] += delta
-            # 更新分子的 m!
-            # 注意在更新分子的 m 時，不能直接除以 m!
-            # 這是因為分子的 m! 可能已經被分母的某個 a_i! 消掉了，若直接除以 m! 會導致計算錯誤。
+            # 直接依 m 與 cnt[ch] 變化增量更新，先乘後除保證整除
             if delta == 1:
                 m += 1
-                perm *= m
+                cnt[ch] += 1
+                perm = perm * m // cnt[ch]
             else:
-                perm //= m
+                perm = perm * cnt[ch] // m
                 m -= 1
-            # 類似地，也需要在更新分母的 cnt[ch]! 時，把整除的部分放在最後
-            perm //= fact[cnt[ch]]
+                cnt[ch] -= 1
 
         ans = []
         for _ in range(m):
