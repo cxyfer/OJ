@@ -13,7 +13,7 @@ from preImport import *
 MOD = int(1e9) + 7
 
 
-class Solution:
+class Solution1:
     def countNumbers(self, l: str, r: str, b: int) -> int:
         def convert(s: str) -> list[int]:
             # t = np.base_repr(int(s), base=b)
@@ -49,5 +49,38 @@ class Solution:
         ans = dfs(0, 0, True, True)
         dfs.cache_clear()
         return ans
-# @lc code=end
 
+
+class Solution2:
+    def countNumbers(self, l: str, r: str, b: int) -> int:
+        def convert(x: int) -> list[int]:
+            digits = []
+            while x:
+                x, rem = divmod(x, b)
+                digits.append(rem)
+            digits.reverse()
+            return digits
+
+        def calc(x: int) -> int:
+            digits = convert(x)
+            n = len(digits)
+            res = 0
+            pre = 0
+            for i, d in enumerate(digits):
+                if d < pre:
+                    break
+                rem = n - i  # 包含第 i 位在內的剩餘位數
+                # 第 i 位填 [pre, d - 1] 時，剩餘 rem 位不受上界限制：
+                # （首項 >= pre 的非遞減序列數） - （首項 >= d 的非遞減序列數）
+                res = (res + comb(rem + b - 1 - pre, rem) - comb(rem + b - 1 - d, rem)) % MOD
+                pre = d
+            else:
+                res = (res + 1) % MOD
+            return res
+
+        return (calc(int(r)) - calc(int(l) - 1)) % MOD
+
+
+# Solution = Solution1
+Solution = Solution2
+# @lc code=end
