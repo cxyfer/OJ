@@ -1,4 +1,6 @@
 .cph/
+.cph-ng/
+
 .vscode/
 __pycache__/
 考古/
