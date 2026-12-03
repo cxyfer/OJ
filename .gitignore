@@ -8,6 +8,8 @@ __pycache__/
 OA/
 Leetcode/.lcpr_data/
 *.exe
+*.o
+*.bin
 /*.*
 !.gitignore
 !.clang-format
