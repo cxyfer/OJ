@@ -47,6 +47,88 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
       const u = new URL(url);
       const isHost = (h) => u.hostname === h || u.hostname.endsWith('.' + h);
 
+      // 0. Virtual Judge: 比賽依賽事歸檔，單題轉導至對應原 OJ 規則或歸入 Others/{OJ}
+      if (isHost('vjudge.net') || isHost('vjudge.net.cn')) {
+        const contestMatch = u.pathname.match(/^\/contest\/(\d+)/);
+        if (contestMatch) {
+          const cid = contestMatch[1];
+          const contestRaw = group.replace(/^Virtual Judge(?:\s*-\s*|\s*$)/i, '').trim() || cid;
+          const hashMatch = u.hash.match(/#problem\/([^/?#]+)/i);
+          const namePrefix = name.trim().match(/^([A-Za-z0-9]+)\s*-\s*(.+)$/);
+          const num = hashMatch ? hashMatch[1] : namePrefix ? namePrefix[1] : '';
+          const rawTitle = namePrefix ? namePrefix[2].trim() : name.trim();
+          const cleanRaw = utils.sanitize(rawTitle || 'problem');
+          const fileBase = num ? `${utils.sanitize(num)}_${cleanRaw}` : cleanRaw;
+          return path.join(OJ_ROOT, 'Others', 'VJudge', 'Contest', utils.sanitize(contestRaw), `${fileBase}.${ext}`);
+        }
+
+        const probMatch = u.pathname.match(/^\/problem\/([^-]+)-(.+)/);
+        if (probMatch) {
+          const oj = probMatch[1];
+          const pid = probMatch[2];
+          const ojKey = oj.toLowerCase();
+          let mapped = null;
+
+          if (ojKey === 'codeforces' || ojKey === 'gym') {
+            const m = pid.match(/^(\d+)([A-Za-z]\w*)$/);
+            if (m) {
+              const cfUrl =
+                ojKey === 'gym'
+                  ? `https://codeforces.com/gym/${m[1]}/problem/${m[2]}`
+                  : `https://codeforces.com/problemset/problem/${m[1]}/${m[2]}`;
+              mapped = { ...problem, url: cfUrl, group: '' };
+            }
+          } else if (ojKey === 'atcoder') {
+            const m = pid.match(/^([a-z0-9-]+?)_([a-z0-9]+)$/i);
+            if (m) {
+              const cid = m[1].toLowerCase();
+              const letter = m[2].toUpperCase();
+              const hasPrefix = /^[A-Za-z0-9]+(?:\s+[-–]\s*|\.\s*)/.test(name);
+              mapped = {
+                ...problem,
+                url: `https://atcoder.jp/contests/${cid}/tasks/${pid}`,
+                group: '',
+                name: hasPrefix ? name : `${letter} - ${name || pid}`,
+              };
+            }
+          } else if (ojKey === 'luogu') {
+            mapped = { ...problem, url: `https://www.luogu.com.cn/problem/${pid}`, group: '' };
+          } else if (ojKey === 'uva') {
+            const hasPrefix = /^\d+\s*[-–.]\s*/.test(name);
+            mapped = {
+              ...problem,
+              url: `https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8&page=show_problem&problem=${pid}`,
+              group: '',
+              name: hasPrefix ? name : `${pid} - ${name || pid}`,
+            };
+          } else if (ojKey === 'spoj') {
+            mapped = { ...problem, url: `https://www.spoj.com/problems/${pid}/`, group: '' };
+          } else if (ojKey === 'qoj') {
+            mapped = { ...problem, url: `https://qoj.ac/problem/${pid}`, group: '' };
+          } else if (ojKey === 'aizu') {
+            const cat = pid.includes('_') ? pid.split('_')[0] : '';
+            mapped = {
+              ...problem,
+              url: `https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=${pid}`,
+              group: cat ? `Aizu Online Judge - ${cat}` : 'Aizu Online Judge',
+            };
+          } else if (ojKey === 'uoj') {
+            mapped = { ...problem, url: `https://uoj.ac/problem/${pid}`, group: '' };
+          } else if (ojKey === 'kattis') {
+            mapped = { ...problem, url: `https://open.kattis.com/problems/${pid}`, group: '' };
+          } else if (ojKey === 'hackerrank') {
+            mapped = { ...problem, url: `https://www.hackerrank.com/challenges/${pid}/problem`, group: '' };
+          } else if (ojKey === 'daimayuan') {
+            mapped = { ...problem, url: `https://daimayuan.top/problem/${pid}`, group: '' };
+          }
+
+          if (mapped) {
+            return await resolveProblemPath(mapped, ext, skipCategoryPrompt);
+          }
+          return path.join(OJ_ROOT, 'Others', utils.sanitize(oj), `${utils.sanitize(pid)}_${cleanTitle(name || pid)}.${ext}`);
+        }
+      }
+
       // 1. AtCoder: ABC / ARC / AWC / AGC / AHC 依小寫場次資料夾，其餘歸入 Others（優先用比賽名稱）
       // 例: https://atcoder.jp/contests/abc465/tasks/abc465_a -> AtCoder\ABC\abc465\A_Octave.py
       if (isHost('atcoder.jp')) {
@@ -70,7 +152,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
             subDir = path.join('AtCoder', 'Others', utils.sanitize(contestName || cid));
           }
 
-          const titleMatch = name.match(/^([A-Za-z0-9]+)\s*[-–.]\s*(.+)$/);
+          const titleMatch = name.match(/^([A-Za-z0-9]+)(?:\s+[-–]\s*|\.\s*)(.+)$/);
           const fileBase = titleMatch
             ? `${titleMatch[1]}_${cleanTitle(titleMatch[2])}`
             : cleanTitle(name || taskId);
@@ -90,14 +172,14 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           const filename = `${cid}${pid}.${ext}`;
           const contestRaw = group.replace(/^Codeforces\s*-\s*/i, '').trim();
 
-          if (u.pathname.includes('/problemset/') || !contestRaw) {
-            return path.join(OJ_ROOT, 'Codeforces', 'Problem', filename);
-          }
           if (/ICPC/i.test(contestRaw)) {
             return path.join(OJ_ROOT, 'Codeforces', 'ICPC', utils.sanitize(contestRaw), filename);
           }
           if (u.pathname.includes('/gym/')) {
             return path.join(OJ_ROOT, 'Codeforces', 'Gym', cid, filename);
+          }
+          if (u.pathname.includes('/problemset/') || !contestRaw) {
+            return path.join(OJ_ROOT, 'Codeforces', 'Problem', filename);
           }
           if (/Educational Codeforces Round/i.test(contestRaw)) {
             const folder = contestRaw.replace(/\s*\(Rated.*?\)\s*$/i, '').trim();
