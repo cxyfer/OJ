@@ -301,17 +301,28 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
       if (isHost('nowcoder.com')) {
         const contestRaw = group.replace(/^NowCoder(?:\s*-\s*|\s*$)/i, '').trim();
         if (contestRaw && u.pathname.includes('/contest/')) {
-          let series = 'Others';
-          if (contestRaw.includes('寒假算法基础集训营')) series = '寒假算法基础集训营';
-          else if (contestRaw.includes('牛客周赛')) series = '牛客周赛';
-          else if (contestRaw.includes('牛客小白月赛')) series = '牛客小白月赛';
+          const ncSeries = [
+            ['寒假算法基础集训营', '寒假算法基础集训营'],
+            ['牛客周赛', '牛客周赛'],
+            ['牛客小白月赛', '牛客小白月赛'],
+            ['牛客练习赛', '牛客练习赛'],
+            ['牛客挑战赛', '牛客挑战赛'],
+            ['暑期多校', '暑期多校训练营'],
+          ];
+          const matchedSeries = ncSeries.find(([kw]) => contestRaw.includes(kw));
+          const series = matchedSeries ? matchedSeries[1] : 'Others';
+          const idxMatch = u.pathname.match(/\/contest\/\d+\/([^/?#]+)/);
+          const idx = idxMatch ? utils.sanitize(idxMatch[1]) : '';
+          const cleanName = utils.sanitize(name.trim() || idx || 'problem');
+          const hasIdx = idx && new RegExp(`^${idx}(?:_|\\s|\\.)`, 'i').test(cleanName);
+          const fileBase = idx && !hasIdx ? `${idx}_${cleanName}` : cleanName;
           return path.join(
             OJ_ROOT,
             'NowCoder',
             'Contest',
             series,
             utils.sanitize(contestRaw),
-            `${utils.sanitize(name.trim() || 'problem')}.${ext}`,
+            `${fileBase}.${ext}`,
           );
         }
 
