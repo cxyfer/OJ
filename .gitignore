@@ -1,21 +1,29 @@
+# Root Files Ignore & Whitelist (files only, keep directories)
+/*.*
+!/*/
+!.gitignore
+!.clang-format
+!README.md
+
+# Local / Private Directories
+考古/
+OA/
+
+# IDE & Tools
+.vscode/
+Leetcode/.lcpr_data/
+__pycache__/
+
+# CPH (Competitive Programming Helper)
 .cph/
 .cph-ng/*
 !.cph-ng/customPath.js
 
-.vscode/
-__pycache__/
-考古/
-OA/
-Leetcode/.lcpr_data/
+# Build Artifacts & Temp Files
 *.exe
 *.o
+*.out
 *.bin
-/*.*
-!.gitignore
-!.clang-format
-!README.md
-!.cph-ng/
 tempCodeRunnerFile.*
 input.txt
 output.txt
-*.out
