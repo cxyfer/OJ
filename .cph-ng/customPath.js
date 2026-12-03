@@ -204,7 +204,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
         }
       }
 
-      // 3. Luogu: CCF (CSP-J/CSP-S/NOIP) / 藍橋杯依年份歸檔，比賽依 LGR 或賽事 ID，主題庫 B/P 題進 problem/{B|P}xxxx-{B|P}xxxx
+      // 3. Luogu: CCF (CSP-J/CSP-S/NOIP) / 藍橋杯依年份歸檔，比賽依 LGR 或賽事 ID，主題庫 B/P 題進 Problem/{B|P}k-{B|P}(k+999)/{B|P}h-{B|P}(h+99)
       if (isHost('luogu.com.cn')) {
         const m = u.pathname.match(/\/problem\/([A-Za-z0-9_]+)/);
         if (m) {
@@ -244,9 +244,18 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           if (bpMatch) {
             const prefix = bpMatch[1].toUpperCase();
             const num = parseInt(bpMatch[2], 10);
-            const lo = Math.floor(num / 100) * 100;
-            const hi = lo + 99;
-            return path.join(OJ_ROOT, 'Luogu', 'problem', `${prefix}${lo}-${prefix}${hi}`, `${cleanName}.${ext}`);
+            const lo1000 = Math.floor(num / 1000) * 1000;
+            const hi1000 = lo1000 + 999;
+            const lo100 = Math.floor(num / 100) * 100;
+            const hi100 = lo100 + 99;
+            return path.join(
+              OJ_ROOT,
+              'Luogu',
+              'Problem',
+              `${prefix}${lo1000}-${prefix}${hi1000}`,
+              `${prefix}${lo100}-${prefix}${hi100}`,
+              `${cleanName}.${ext}`,
+            );
           }
 
           if (/^U\d+/i.test(pid)) {
