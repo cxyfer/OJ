@@ -214,30 +214,31 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
             return null;
           }
           const cleanName = utils.sanitize(buildLuoguTitle(pid, name));
+          const fileBase = ext === 'cpp' ? pid : cleanName;
 
           const cspMatch = name.match(/\[(CSP-[JS])2?\s*(\d{4})\]/i);
           if (cspMatch) {
-            return path.join(OJ_ROOT, 'Luogu', 'CCF', cspMatch[2], cspMatch[1].toUpperCase(), `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', 'CCF', cspMatch[2], cspMatch[1].toUpperCase(), `${fileBase}.${ext}`);
           }
 
           const noipMatch = name.match(/\[NOIP\s*(\d{4})[^\]]*\]/i);
           if (noipMatch) {
-            return path.join(OJ_ROOT, 'Luogu', 'CCF', noipMatch[1], 'NOIP', `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', 'CCF', noipMatch[1], 'NOIP', `${fileBase}.${ext}`);
           }
 
           const lanqiaoMatch = name.match(/\[蓝桥杯\s*(\d{4})/i);
           if (lanqiaoMatch) {
-            return path.join(OJ_ROOT, 'Luogu', '蓝桥杯', lanqiaoMatch[1], `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', '蓝桥杯', lanqiaoMatch[1], `${fileBase}.${ext}`);
           }
 
           const contestId = u.searchParams.get('contestId');
           const contestRaw = group.replace(/^Luogu(?:\s*-\s*|\s*$)/i, '').trim();
           if (contestId || contestRaw) {
             if (/LGR/i.test(contestRaw)) {
-              return path.join(OJ_ROOT, 'Luogu', 'Contest', 'LGR', utils.sanitize(contestRaw), `${cleanName}.${ext}`);
+              return path.join(OJ_ROOT, 'Luogu', 'Contest', 'LGR', utils.sanitize(contestRaw), `${fileBase}.${ext}`);
             }
             const folder = contestId || utils.sanitize(contestRaw);
-            return path.join(OJ_ROOT, 'Luogu', 'Contest', folder, `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', 'Contest', folder, `${fileBase}.${ext}`);
           }
 
           const bpMatch = pid.match(/^([BP])(\d+)$/i);
@@ -254,18 +255,18 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
               'Problem',
               `${prefix}${lo1000}-${prefix}${hi1000}`,
               `${prefix}${lo100}-${prefix}${hi100}`,
-              `${cleanName}.${ext}`,
+              `${fileBase}.${ext}`,
             );
           }
 
           if (/^U\d+/i.test(pid)) {
-            return path.join(OJ_ROOT, 'Luogu', 'U', `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', 'U', `${fileBase}.${ext}`);
           }
           if (/^T\d+/i.test(pid)) {
-            return path.join(OJ_ROOT, 'Luogu', 'T', `${cleanName}.${ext}`);
+            return path.join(OJ_ROOT, 'Luogu', 'T', `${fileBase}.${ext}`);
           }
 
-          return path.join(OJ_ROOT, 'Luogu', `${cleanName}.${ext}`);
+          return path.join(OJ_ROOT, 'Luogu', `${fileBase}.${ext}`);
         }
       }
 
@@ -324,7 +325,8 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           const idx = idxMatch ? utils.sanitize(idxMatch[1]) : '';
           const cleanName = utils.sanitize(name.trim() || idx || 'problem');
           const hasIdx = idx && new RegExp(`^${idx}(?:_|\\s|\\.)`, 'i').test(cleanName);
-          const fileBase = idx && !hasIdx ? `${idx}_${cleanName}` : cleanName;
+          const fileBase =
+            ext === 'cpp' && idx ? idx : idx && !hasIdx ? `${idx}_${cleanName}` : cleanName;
           return path.join(
             OJ_ROOT,
             'NowCoder',
@@ -345,7 +347,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           const lo1k = Math.floor(num / 1000) * 1000;
           const dir10k = `NC${lo10k}-NC${lo10k + 9999}`;
           const dir1k = `NC${lo1k}-NC${lo1k + 999}`;
-          const fileBase = `NC${num}_${cleanTitle(name || String(num))}`;
+          const fileBase = ext === 'cpp' ? `NC${num}` : `NC${num}_${cleanTitle(name || String(num))}`;
           return path.join(OJ_ROOT, 'NowCoder', 'Problem', dir10k, dir1k, `${fileBase}.${ext}`);
         }
         return path.join(OJ_ROOT, 'NowCoder', 'Problem', `${cleanTitle(name || 'problem')}.${ext}`);
@@ -448,7 +450,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
         const m = u.pathname.match(/\/problem\/(\d+)/);
         const pid = m ? m[1] : cleanTitle(name || 'problem');
         const cleanName = utils.sanitize((name || 'problem').replace(/^#?\d+\.\s*/, '').trim());
-        const fileBase = m ? `${pid}_${cleanName || 'problem'}` : cleanName;
+        const fileBase = m ? (ext === 'cpp' ? m[1] : `${pid}_${cleanName || 'problem'}`) : cleanName;
         const contestMatch = u.pathname.match(/\/contest\/(\d+)\//);
         const contestRaw = group.replace(/^UOJ(?:\s*-\s*|\s*$)/i, '').trim();
         if (contestMatch || contestRaw) {
@@ -461,7 +463,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
         const m = u.pathname.match(/\/problem\/(\d+)/);
         const pid = m ? m[1] : cleanTitle(name || 'problem');
         const cleanName = utils.sanitize((name || 'problem').replace(/^#?\d+\.\s*/, '').trim());
-        const fileBase = m ? `${pid}_${cleanName || 'problem'}` : cleanName;
+        const fileBase = m ? (ext === 'cpp' ? m[1] : `${pid}_${cleanName || 'problem'}`) : cleanName;
         const groupRaw = group.replace(/^Daimayuan Online Judge(?:\s*-\s*|\s*$)/i, '').trim();
         const courseMatch = u.pathname.match(/\/course\/(\d+)\//);
         if (courseMatch) {
