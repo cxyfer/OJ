@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "oj-api": {
+      "url": "https://oj-api.gdst.dev/mcp"
+    }
+  }
+}
