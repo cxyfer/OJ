@@ -297,24 +297,38 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
         return path.join(OJ_ROOT, subDir, `${fileBase}.${ext}`);
       }
 
-      // 5. NowCoder: Contest 依系列分類，單題進 Daily
+      // 5. NowCoder: Contest 依系列分類，單題依題號 10000/1000 雙層分區進 Problem
       if (isHost('nowcoder.com')) {
-        const contestRaw = group.replace(/^NowCoder\s*-\s*/i, '').trim();
-        if (!contestRaw || !u.pathname.includes('/contest/')) {
-          return path.join(OJ_ROOT, 'NowCoder', 'Daily', `${cleanTitle(name || 'problem')}.${ext}`);
+        const contestRaw = group.replace(/^NowCoder(?:\s*-\s*|\s*$)/i, '').trim();
+        if (contestRaw && u.pathname.includes('/contest/')) {
+          let series = 'Others';
+          if (contestRaw.includes('寒假算法基础集训营')) series = '寒假算法基础集训营';
+          else if (contestRaw.includes('牛客周赛')) series = '牛客周赛';
+          else if (contestRaw.includes('牛客小白月赛')) series = '牛客小白月赛';
+          return path.join(
+            OJ_ROOT,
+            'NowCoder',
+            'Contest',
+            series,
+            utils.sanitize(contestRaw),
+            `${utils.sanitize(name.trim() || 'problem')}.${ext}`,
+          );
         }
-        let series = 'Others';
-        if (contestRaw.includes('寒假算法基础集训营')) series = '寒假算法基础集训营';
-        else if (contestRaw.includes('牛客周赛')) series = '牛客周赛';
-        else if (contestRaw.includes('牛客小白月赛')) series = '牛客小白月赛';
-        return path.join(
-          OJ_ROOT,
-          'NowCoder',
-          'Contest',
-          series,
-          utils.sanitize(contestRaw),
-          `${utils.sanitize(name.trim() || 'problem')}.${ext}`,
-        );
+
+        const pidMatch =
+          (problem.pid && String(problem.pid).match(/^\d+$/)) ||
+          u.pathname.match(/\/acm\/problem\/(\d+)/) ||
+          (typeof problem.problemUrl === 'string' && problem.problemUrl.match(/\/acm\/problem\/(\d+)/));
+        if (pidMatch) {
+          const num = parseInt(pidMatch[1] || pidMatch[0], 10);
+          const lo10k = Math.floor(num / 10000) * 10000;
+          const lo1k = Math.floor(num / 1000) * 1000;
+          const dir10k = `NC${lo10k}-NC${lo10k + 9999}`;
+          const dir1k = `NC${lo1k}-NC${lo1k + 999}`;
+          const fileBase = `NC${num}_${cleanTitle(name || String(num))}`;
+          return path.join(OJ_ROOT, 'NowCoder', 'Problem', dir10k, dir1k, `${fileBase}.${ext}`);
+        }
+        return path.join(OJ_ROOT, 'NowCoder', 'Problem', `${cleanTitle(name || 'problem')}.${ext}`);
       }
 
       // 6. CSES / SPOJ / UVA
