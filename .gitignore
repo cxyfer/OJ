@@ -13,6 +13,7 @@ OA/
 .vscode/
 Leetcode/.lcpr_data/
 __pycache__/
+.venv/
 
 # CPH (Competitive Programming Helper)
 .cph/
