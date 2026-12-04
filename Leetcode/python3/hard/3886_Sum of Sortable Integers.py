@@ -22,17 +22,17 @@ class Solution:
         n = len(nums)
 
         def check(st: int, k: int) -> bool:
-            cnt = 1
+            cnt = 0
             for i in range(st + 1, st + k):
                 if nums[i - 1] > nums[i]:
                     cnt += 1
-                    if cnt > 2:
+                    if cnt >= 2:
                         return False
-            return cnt == 1 or (cnt == 2 and nums[st] >= nums[st + k - 1])
+            return cnt == 0 or (cnt == 1 and nums[st] >= nums[st + k - 1])
 
         ans = 0
-        for k in reversed(factors[n]):
-            pre_mx = -1
+        for k in factors[n]:
+            pre_mx = -inf
             for st in range(0, n, k):
                 if not check(st, k):
                     break
