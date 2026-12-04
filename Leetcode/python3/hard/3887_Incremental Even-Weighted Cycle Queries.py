@@ -8,13 +8,17 @@
 # @lcpr-template-start
 from preImport import *
 # @lcpr-template-end
+"""
+帶權併查集(異或)
+可以見通用模板
+"""
 # @lc code=start
 class UnionFind:
     def __init__(self, n: int):
         self.n = n
         self.fa = list(range(n))
         self.sz = [1] * n
-        # dis[x] = potential(x) ^ potential(fa[x])
+        # dis[x] = potential(x) - potential(fa[x])
         self.dis = [0] * n
 
     def find(self, x: int) -> int:
@@ -40,7 +44,7 @@ class UnionFind:
             # x --------> y
             # => pot(rx) - pot(ry) = dy - w - dx
             self.fa[rx] = ry
-            self.dis[rx] = (dy ^ w ^ dx) % 2
+            self.dis[rx] = dy ^ w ^ dx
             self.sz[ry] += self.sz[rx]
         else:  # fa[ry] = rx
             # rx -------> ry
@@ -61,7 +65,7 @@ class Solution:
         uf = UnionFind(n)
         ans = 0
         for u, v, w in edges:
-            if uf.union(u, v, w):
+            if uf.union(u, v, w & 1):
                 ans += 1
         return ans
 # @lc code=end
