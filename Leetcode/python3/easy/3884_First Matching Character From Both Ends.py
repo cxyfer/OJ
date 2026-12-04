@@ -11,6 +11,7 @@ from preImport import *
 # @lc code=start
 class Solution:
     def firstMatchingIndex(self, s: str) -> int:
+        # return next((i for i in range(len(s) // 2 + 1) if s[i] == s[len(s) - i - 1]), -1)
         n = len(s)
         for i in range(n // 2 + 1):
             if s[i] == s[n - i - 1]:
