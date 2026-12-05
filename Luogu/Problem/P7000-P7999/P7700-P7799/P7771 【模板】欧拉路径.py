@@ -30,12 +30,14 @@ def solve():
     for u in range(n):
         heapify(g[u])
 
+    # Semi-Eulerian graph: 只有 out_deg - in_deg == 1 的點可以作為起點
+    # Eulerian graph: 任何點都可以作為起點
     st = -1
     for u, to in enumerate(g):
-        if len(to) == in_deg[u] + 1:  # Semi-Eulerian graph: 只有出度比入度大 1 的點可以作為起點
+        if len(to) == in_deg[u] + 1:
             st = u
             break
-    else:  # Eulerian graph: 任何點都可以作為起點
+    else:
         st = 0
 
     cnt = [0] * 3  # cnt[diff + 1] 統計 diff ∈ {-1, 0, 1} 的節點數
