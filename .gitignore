@@ -10,8 +10,10 @@
 OA/
 
 # IDE & Tools
-.vscode/*
-!.vscode/settings.json
+.vscode/
+!/.vscode/
+/.vscode/*
+!/.vscode/settings.json
 Leetcode/.lcpr_data/
 __pycache__/
 .venv/
