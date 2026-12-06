@@ -27,12 +27,7 @@ class Solution:
 
         # Semi-Eulerian graph: 只有 out_deg - in_deg == 1 的點可以作為起點
         # Eulerian graph: 任何點都可以作為起點
-        st = pairs[0][0]
-        for u, d in diff.items():
-            if d == 1:
-                st = u
-                break
-
+        st = next((u for u, d in diff.items() if d == 1), pairs[0][0])
         path = []
 
         # def dfs(u):
@@ -42,14 +37,13 @@ class Solution:
         #     path.append(u)
         # dfs(st)
 
-        st = [u]
-        while st:
-            u = st[-1]
+        stk = [st]
+        while stk:
+            u = stk[-1]
             if g[u]:
-                v = g[u].pop()
-                st.append(v)
+                stk.append(g[u].pop())
             else:
-                path.append(st.pop())
+                path.append(stk.pop())
 
         path.reverse()
         return [[a, b] for a, b in pairwise(path)]
