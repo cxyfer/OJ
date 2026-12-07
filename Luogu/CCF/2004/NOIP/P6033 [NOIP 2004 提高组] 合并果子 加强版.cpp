@@ -17,9 +17,10 @@ Queue 中。
 取出時，比較兩個 Queue 的頭部，選擇較小的值。
 */
 
-void solve() {
+void solve1() {
     i64 n, x;
-    cin >> n;
+    if (!(cin >> n)) return;
+
     vector<i64> cnt(MX);
     for (int i = 0; i < n; i++) {
         cin >> x;
@@ -53,6 +54,77 @@ void solve() {
     cout << ans << endl;
     return;
 }
+
+void solve2() {
+    int n, x;
+    if (!(cin >> n)) return;
+
+    vector<int> cnt(MX, 0);  // 計數排序陣列，直接當作 q1 使用
+    for (int k = 0; k < n; k++) {
+        cin >> x;
+        cnt[x]++;
+    }
+
+    i64 ans = 0;
+    // q2 以 pair<數值, 堆數> 壓縮儲存（RLE），配合隊首指標 h 手動維護
+    vector<pair<i64, int>> q2;
+    size_t h = 0;  // q2 隊首指標
+    int i = 1;     // q1（cnt）目前掃描到的最小數值指標
+    int rem = n;   // 尚未合併完的總堆數
+
+    auto push_q2 = [&](i64 val, int count) {
+        if (h < q2.size() && q2.back().first == val) {
+            q2.back().second += count;
+        } else {
+            q2.emplace_back(val, count);
+        }
+    };
+
+    while (rem > 1) {
+        while (i < MX && cnt[i] == 0) i++;
+
+        // 取出全域最小值的整組 (v, c)：比較 q1 隊首 i 與 q2 隊首 q2[h].first
+        i64 v;
+        int c;
+        if (i < MX && (h >= q2.size() || i <= q2[h].first)) {
+            v = i;
+            c = cnt[i];
+            cnt[i] = 0;
+        } else {
+            tie(v, c) = q2[h++];
+        }
+
+        // 批次合併：同值 c 堆兩兩配對，直接產生 c / 2 堆 2v
+        if (c >= 2) {
+            int k = c >> 1;
+            i64 nv = v << 1;
+            ans += k * nv;
+            rem -= k;
+            push_q2(nv, k);
+        }
+
+        // 若 c 為奇數，落單的 1 堆 v 與下一個全域最小值 u 合併
+        if (c & 1) {
+            while (i < MX && cnt[i] == 0) i++;
+            i64 u;
+            if (i < MX && (h >= q2.size() || i <= q2[h].first)) {
+                u = i;
+                cnt[i]--;
+            } else {
+                u = q2[h].first;
+                if (--q2[h].second == 0) h++;
+            }
+            i64 nv = v + u;
+            ans += nv;
+            rem--;
+            push_q2(nv, 1);
+        }
+    }
+
+    cout << ans << endl;
+}
+
+constexpr auto solve = solve2;
 
 int main() {
     ios::sync_with_stdio(false);
