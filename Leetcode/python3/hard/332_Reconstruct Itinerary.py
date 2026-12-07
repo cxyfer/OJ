@@ -16,7 +16,7 @@ from preImport import *
 """
 
 
-class Solution0:  # 複雜度錯誤的寫法，僅
+class Solution0:  # 複雜度錯誤的寫法，僅作為參考保留
     def findItinerary(self, tickets: List[List[str]]) -> List[str]:
         n = len(tickets)
         g = defaultdict(list)
