@@ -13,9 +13,9 @@ Double Linked List + Hashmap
 """
 # @lc code=start
 class Node:
-    __slot__ = ["key", "val", "prev", "next"]
+    __slots__ = ["key", "val", "prev", "next"]
 
-    def __init__(self, key=int, val=int, prev=None, next=None):
+    def __init__(self, key: int = 0, val: int = 0, prev=None, next=None):
         self.key = key
         self.val = val
         self.prev = prev

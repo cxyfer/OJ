@@ -51,6 +51,7 @@ public:
             if (size > capacity) {
                 Node* node = removeTail();
                 cache.erase(node->key);
+                delete node;
                 size--;
             }
         }
