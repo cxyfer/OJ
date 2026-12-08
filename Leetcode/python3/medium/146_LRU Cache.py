@@ -15,16 +15,16 @@ Double Linked List + Hashmap
 class Node:
     __slot__ = ["key", "val", "prev", "next"]
 
-    def __init__(self, key=int, val=int):
+    def __init__(self, key=int, val=int, prev=None, next=None):
         self.key = key
         self.val = val
-        self.prev = self.next = None
+        self.prev = prev
+        self.next = next
 
 
-class LRUCache:
+class LRUCache1:
     def __init__(self, capacity: int):
-        self.size = 0
-        self.capacity = capacity
+        self.cap = capacity
         self.cache = defaultdict(Node)
         # dummy.next is head, dummy.prev is tail
         self.dummy = Node()
@@ -43,11 +43,10 @@ class LRUCache:
             node.val = val
             self.moveToHead(node)
             return
-        if self.size == self.capacity:
+        elif len(self.cache) >= self.cap:
             self.removeLast()
         node = self.cache[key] = Node(key=key, val=val)
         self.addToHead(node)
-        self.size += 1
 
     def addToHead(self, node: Node) -> None:
         node.prev = self.dummy
@@ -67,7 +66,59 @@ class LRUCache:
         node = self.dummy.prev
         self.remove(node)
         del self.cache[node.key]
-        self.size -= 1
+
+
+class LRUCache2:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = OrderedDict()
+
+    def get(self, key: int) -> int:
+        if key not in self.cache:
+            return -1
+        self.cache.move_to_end(key)
+        return self.cache[key]
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        elif len(self.cache) >= self.cap:
+            self.cache.popitem(last=False)
+        self.cache[key] = value
+
+
+class LRUCache3:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.ts = 0  # timestamp
+        self.mp = {}  # key -> [val, ts]
+        self.sl = SortedList(key=lambda x: x[1])  # (key, ts)
+
+    def get(self, key: int) -> int:
+        if key not in self.mp:
+            return -1
+        val, old_ts = self.mp[key]
+        self.sl.remove((key, old_ts))
+        self.ts += 1
+        self.mp[key][1] = self.ts
+        self.sl.add((key, self.ts))
+        return val
+
+    def put(self, key: int, value: int) -> None:
+        self.ts += 1
+        if key in self.mp:
+            _, old_ts = self.mp[key]
+            self.sl.remove((key, old_ts))
+        elif len(self.mp) >= self.cap:
+            old_key, _ = self.sl.pop(0)
+            del self.mp[old_key]
+        self.mp[key] = [value, self.ts]
+        self.sl.add((key, self.ts))
+
+
+LRUCache = LRUCache1
+# LRUCache = LRUCache2
+# LRUCache = LRUCache3
 # @lc code=end
 
 obj = LRUCache(2)
