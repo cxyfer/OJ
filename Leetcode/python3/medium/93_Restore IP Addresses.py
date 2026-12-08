@@ -14,6 +14,7 @@ class Solution:
         n = len(s)
         ans = []
         path = []
+
         def dfs(i):
             if i == n:
                 if len(path) == 4:
@@ -21,18 +22,14 @@ class Solution:
                 return
             if len(path) == 4:
                 return
-            if s[i] == "0":
-                path.append(s[i])
-                dfs(i + 1)
-                path.pop()
-                return
-            
+
             for j in range(i, n):
-                if int(s[i:j+1]) > 255:
+                if int(s[i : j + 1]) > 255 or s[i] == "0" and j > i:
                     break
-                path.append(s[i:j+1])
+                path.append(s[i : j + 1])
                 dfs(j + 1)
                 path.pop()
+
         dfs(0)
         return ans
 # @lc code=end
