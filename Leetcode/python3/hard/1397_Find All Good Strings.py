@@ -11,7 +11,7 @@ from preImport import *
 """
 
 Similar / Same:
-- UVA-10712 Count the Numbers
+- UVA-10712 Count the Numbers (題目敘述錯誤，應該是 substring 而不是 subsequence)
 """
 # @lc code=start
 MOD = int(1e9 + 7)
