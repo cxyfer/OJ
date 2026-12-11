@@ -22,6 +22,10 @@ from preImport import *
 4. Bellman-Ford without building graph
     - Time: O(n * m * k)
     - Space: O(n)
+5. SPFA (Bellman-Ford + Queue)
+    - 每輪只從上一輪鬆弛過的節點出發，並用 prev_dist 限制每輪最多走一條邊
+    - Time: O(k * m)
+    - Space: O(n + m)
 https://leetcode.cn/problems/cheapest-flights-within-k-stops/solutions/956113/tong-ge-lai-shua-ti-la-yi-ti-si-jie-bfs-deqpt
 """
 # @lc code=start
@@ -66,11 +70,11 @@ class Solution3:
         dist[src] = 0
 
         while k >= 0:
-            old_d = dist[:]
+            prev_dist = dist[:]
             for i in range(n):
                 for j in range(n):
-                    if old_d[i] + g[i][j] < dist[j]:
-                        dist[j] = old_d[i] + g[i][j]
+                    if prev_dist[i] + g[i][j] < dist[j]:
+                        dist[j] = prev_dist[i] + g[i][j]
             k -= 1
         return dist[dst] if dist[dst] < inf else -1
 
@@ -81,18 +85,44 @@ class Solution4:
         dist[src] = 0
 
         while k >= 0:
-            old_d = dist[:]
+            prev_dist = dist[:]
             for u, v, w in flights:
-                if old_d[u] + w < dist[v]:
-                    dist[v] = old_d[u] + w
+                if prev_dist[u] + w < dist[v]:
+                    dist[v] = prev_dist[u] + w
             k -= 1
         return -1 if dist[dst] == float("inf") else dist[dst]
+
+
+class Solution5:
+    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:
+        g = [[] for _ in range(n)]
+        for u, v, w in flights:
+            g[u].append((v, w))
+
+        dist = [inf] * n
+        dist[src] = 0
+        q = deque([src])
+
+        while q and k >= 0:
+            prev = dist[:]
+            in_q = [False] * n
+            for _ in range(len(q)):
+                u = q.popleft()
+                for v, w in g[u]:
+                    if prev[u] + w < dist[v]:
+                        dist[v] = prev[u] + w
+                        if not in_q[v]:
+                            in_q[v] = True
+                            q.append(v)
+            k -= 1
+        return -1 if dist[dst] == inf else dist[dst]
 
 
 # Solution = Solution1
 # Solution = Solution2
 # Solution = Solution3
-Solution = Solution4
+# Solution = Solution4
+Solution = Solution5
 # @lc code=end
 
 sol = Solution()
