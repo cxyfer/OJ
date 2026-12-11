@@ -90,7 +90,7 @@ class Solution4:
                 if prev_dist[u] + w < dist[v]:
                     dist[v] = prev_dist[u] + w
             k -= 1
-        return -1 if dist[dst] == float("inf") else dist[dst]
+        return dist[dst] if dist[dst] < inf else -1
 
 
 class Solution5:
@@ -115,7 +115,7 @@ class Solution5:
                             in_q[v] = True
                             q.append(v)
             k -= 1
-        return -1 if dist[dst] == inf else dist[dst]
+        return dist[dst] if dist[dst] < inf else -1
 
 
 # Solution = Solution1
