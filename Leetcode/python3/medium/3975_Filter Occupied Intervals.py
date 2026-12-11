@@ -8,6 +8,11 @@
 # @lcpr-template-start
 from preImport import *
 # @lcpr-template-end
+"""
+本題為以下兩題的組合：
+- 56. Merge Intervals
+- 1272. Remove Interval (Premium)
+"""
 # @lc code=start
 class Solution1:
     def filterOccupiedIntervals(self, intervals: List[List[int]], freeStart: int, freeEnd: int) -> List[List[int]]:
