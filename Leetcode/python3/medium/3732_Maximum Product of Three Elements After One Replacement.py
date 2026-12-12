@@ -14,7 +14,6 @@ class Solution:
         # return reduce(mul, nlargest(2, map(abs, nums))) * int(1e5)
         mx1 = mx2 = 0
         for x in map(abs, nums):
-            x = abs(x)
             if x > mx1:
                 mx1, mx2 = x, mx1
             elif x > mx2:
