@@ -11,6 +11,7 @@ from preImport import *
 # @lc code=start
 class Solution:
     def maxProduct(self, nums: List[int]) -> int:
+        # return reduce(mul, nlargest(2, map(abs, nums))) * int(1e5)
         mx1 = mx2 = 0
         for x in map(abs, nums):
             x = abs(x)
