@@ -9,7 +9,7 @@
 
 import math
 
-MAX_V = int(2e5)
+MAX_V = int(2e5) + 1
 
 
 def solve():
@@ -29,7 +29,7 @@ def solve():
     for _ in range(q):
         x = int(input())
         if x == 0:
-            print("YES" if abs(sum_a) < MAX_V and vis_a[sum_a] or abs(sum_b) < MAX_V and vis_b[sum_b] else "NO")
+            print("YES" if abs(sum_a) <= MAX_V and vis_a[sum_a] or abs(sum_b) <= MAX_V and vis_b[sum_b] else "NO")
         else:
             abs_x = abs(x)
             ok = False
@@ -38,7 +38,7 @@ def solve():
                     continue
                 for u in (i, -i, x // i, -x // i):
                     v = x // u
-                    if abs(sum_a - u) < MAX_V and vis_a[sum_a - u] and abs(sum_b - v) < MAX_V and vis_b[sum_b - v]:
+                    if abs(sum_a - u) <= MAX_V and vis_a[sum_a - u] and abs(sum_b - v) <= MAX_V and vis_b[sum_b - v]:
                         print("YES")
                         ok = True
                         break
