@@ -170,7 +170,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           const cid = m[1];
           const pid = m[2];
           const filename = `${cid}${pid}.${ext}`;
-          const contestRaw = group.replace(/^Codeforces\s*-\s*/i, '').trim();
+          const contestRaw = group.replace(/^Codeforces(?:\s*-\s*|\s*$)/i, '').trim();
 
           if (/ICPC/i.test(contestRaw)) {
             return path.join(OJ_ROOT, 'Codeforces', 'ICPC', utils.sanitize(contestRaw), filename);
@@ -178,7 +178,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
           if (u.pathname.includes('/gym/')) {
             return path.join(OJ_ROOT, 'Codeforces', 'Gym', cid, filename);
           }
-          if (u.pathname.includes('/problemset/') || !contestRaw) {
+          if (!contestRaw) {
             return path.join(OJ_ROOT, 'Codeforces', 'Problem', filename);
           }
           if (/Educational Codeforces Round/i.test(contestRaw)) {
@@ -204,7 +204,7 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
         }
       }
 
-      // 3. Luogu: CCF (CSP-J/CSP-S/NOIP) / 藍橋杯依年份歸檔，比賽依 LGR 或賽事 ID，主題庫 B/P 題進 Problem/{B|P}k-{B|P}(k+999)/{B|P}h-{B|P}(h+99)
+      // 3. Luogu: 比賽依 LGR 或賽事 ID 歸檔，主題庫 B/P 題進 Problem/{B|P}k-{B|P}(k+999)/{B|P}h-{B|P}(h+99)
       if (isHost('luogu.com.cn')) {
         const m = u.pathname.match(/\/problem\/([A-Za-z0-9_]+)/);
         if (m) {
@@ -214,21 +214,6 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
             return null;
           }
           const cleanName = utils.sanitize(buildLuoguTitle(pid, name));
-
-          const cspMatch = name.match(/\[(CSP-[JS])2?\s*(\d{4})\]/i);
-          if (cspMatch) {
-            return path.join(OJ_ROOT, 'Luogu', 'CCF', cspMatch[2], cspMatch[1].toUpperCase(), `${cleanName}.${ext}`);
-          }
-
-          const noipMatch = name.match(/\[NOIP\s*(\d{4})[^\]]*\]/i);
-          if (noipMatch) {
-            return path.join(OJ_ROOT, 'Luogu', 'CCF', noipMatch[1], 'NOIP', `${cleanName}.${ext}`);
-          }
-
-          const lanqiaoMatch = name.match(/\[蓝桥杯\s*(\d{4})/i);
-          if (lanqiaoMatch) {
-            return path.join(OJ_ROOT, 'Luogu', '蓝桥杯', lanqiaoMatch[1], `${cleanName}.${ext}`);
-          }
 
           const contestId = u.searchParams.get('contestId');
           const contestRaw = group.replace(/^Luogu(?:\s*-\s*|\s*$)/i, '').trim();
