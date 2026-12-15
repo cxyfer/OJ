@@ -1,50 +1,30 @@
-from collections import defaultdict
+import sys
+
+input = sys.stdin.readline
 
 
 def solve():
     n = int(input())
     A = list(map(int, input().split()))
-    assert len(A) == n
+    A.sort()
 
-    cnt = defaultdict(int)
-    for a in A:
-        cnt[str(a)] += 1
+    idx = -1
+    for i in range(n - 1):
+        if A[i] == A[i + 1]:
+            idx = i
 
-    ans = []
-    x = -1
-    for a in cnt:
-        if cnt[a] >= 4:
-            ans = [a, a, a, a]
-            break
-        if cnt[a] >= 2:
-            if x == -1:
-                x = int(a)
-            else:
-                ans = [x, x, int(a), int(a)]
-                break
-    if ans:
-        print(*sorted(ans))
-        return
-
-    if x == -1:
+    if idx == -1:
         print(-1)
         return
 
-    cnt[str(x)] -= 2
-    if cnt[str(x)] == 0:
-        del cnt[str(x)]
-    keys = sorted(map(int, cnt.keys()))
-    left = 0
-    for right, k in enumerate(keys):
-        while left < right and keys[left] + 2 * x <= k:
-            left += 1
-        if left < right and keys[left] + 2 * x > k:
-            ans = [x, x, keys[left], k]
-            break
-    if ans:
-        print(*sorted(ans))
-    else:
-        print(-1)
+    x = A[idx]
+    B = A[:idx] + A[idx + 2 :]
+    for i in range(n - 3):
+        if B[i + 1] - B[i] < 2 * x:
+            print(x, x, B[i], B[i + 1])
+            return
+
+    print(-1)
 
 
 if __name__ == "__main__":
