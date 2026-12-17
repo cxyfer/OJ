@@ -64,6 +64,35 @@ class Solution2:
         return ans
 
 
+class Solution2b:
+    """前後綴分解（滾動變數省去 pre 陣列）"""
+    def longestSubarray(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n == 1:
+            return 1
+
+        suf = [0] * n
+        suf[-1] = 1
+        ans = 2
+        for i in range(n - 2, 0, -1):
+            if nums[i] <= nums[i + 1]:
+                suf[i] = suf[i + 1] + 1
+                ans = max(ans, suf[i] + 1)  # 把 nums[i-1] 拼在 suf[i] 前面
+            else:
+                suf[i] = 1
+
+        pre = 1
+        for i in range(1, n - 1):
+            if nums[i - 1] <= nums[i + 1]:
+                ans = max(ans, pre + 1 + suf[i + 1])  # 替換 nums[i]
+            if nums[i - 1] <= nums[i]:
+                pre += 1
+                ans = max(ans, pre + 1)  # 把 nums[i+1] 拼在 pre 後面
+            else:
+                pre = 1
+        return ans
+
+
 class Solution3:
     def longestSubarray(self, nums: List[int]) -> int:
         n = len(nums)
@@ -102,10 +131,36 @@ class Solution4:
         return ans
 
 
+class Solution4b:
+    """狀態機 DP（O(1) 空間優化）"""
+    def longestSubarray(self, nums: List[int]) -> int:
+        pre0, f0, f1 = 0, 1, 1
+        ans = 1  # 以 nums[0] 結尾的子陣列長度
+        for i in range(1, len(nums)):
+            tmp = f0
+            if nums[i - 1] <= nums[i]:
+                f0 += 1
+                f1 += 1
+            else:
+                f0 = 1
+                f1 = 0  # 清除舊資料
+
+            if i >= 2 and nums[i - 2] <= nums[i]:
+                f1 = max(f1, pre0 + 2)
+            else:
+                f1 = max(f1, 2)
+
+            ans = max(ans, tmp + 1, f1)
+            pre0 = tmp
+        return ans
+
+
 # Solution = Solution1
 # Solution = Solution2
+# Solution = Solution2b
 # Solution = Solution3
-Solution = Solution4
+# Solution = Solution4
+Solution = Solution4b
 # @lc code=end
 sol = Solution()
 print(sol.longestSubarray([1,2,3,1,2]))  # 4
