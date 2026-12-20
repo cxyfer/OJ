@@ -10,9 +10,10 @@ from preImport import *
 # @lcpr-template-end
 # @lc code=start
 MOD = int(1e9) + 7
+
+
 class Solution:
     def subArrayRanges(self, nums: List[int]) -> int:
-
         # 907. Sum of Subarray Minimums 改成求 Maximums
         def calc(arr: List[int]) -> int:
             n = len(arr)
@@ -36,7 +37,7 @@ class Solution:
 
             return sum(x * (i - li) * (ri - i) for i, (x, li, ri) in enumerate(zip(arr, L, R)))
 
-        return (calc(nums) + calc([-x for x in nums]))
+        return calc(nums) + calc([-x for x in nums])
 # @lc code=end
 sol = Solution()
 print(sol.subArrayRanges([1,2,3]))  # 4
