@@ -7,6 +7,7 @@
 
 # @lcpr-template-start
 from preImport import *
+
 # @lcpr-template-end
 # @lc code=start
 MOD = int(1e9) + 7
@@ -26,20 +27,17 @@ class Solution:
             for i, x in enumerate(arr):
                 while st and x > arr[st[-1]]:
                     R[st.pop()] = i
-                st.append(i)
-
-            st = []
-            for i in range(n - 1, -1, -1):
-                x = arr[i]
-                while st and x >= arr[st[-1]]:
-                    L[st.pop()] = i
+                if st:
+                    L[i] = st[-1]
                 st.append(i)
 
             return sum(x * (i - li) * (ri - i) for i, (x, li, ri) in enumerate(zip(arr, L, R)))
 
         return calc(nums) + calc([-x for x in nums])
+
+
 # @lc code=end
 sol = Solution()
-print(sol.subArrayRanges([1,2,3]))  # 4
-print(sol.subArrayRanges([1,3,3]))  # 4
-print(sol.subArrayRanges([4,-2,-3,4,1]))  # 59
+print(sol.subArrayRanges([1, 2, 3]))  # 4
+print(sol.subArrayRanges([1, 3, 3]))  # 4
+print(sol.subArrayRanges([4, -2, -3, 4, 1]))  # 59
