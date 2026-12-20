@@ -37,7 +37,7 @@ class Solution:
         for i, x in enumerate(arr):
             ans += x * (i - L[i]) * (R[i] - i) % MOD
             ans %= MOD
-        return ans % MOD
+        return ans
 # @lc code=end
 sol = Solution()
 print(sol.sumSubarrayMins([3,1,2,4]))  # 17
