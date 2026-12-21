@@ -11,13 +11,7 @@ from preImport import *
 # @lc code=start
 class Solution:
     def minDeletion(self, s: str, k: int) -> int:
-        ans = 0
         cnt = Counter(s)
-        for _, v in sorted(cnt.items(), key=lambda x: x[1], reverse=True):
-            if k > 0:
-                k -= 1
-            else:
-                ans += v
-        return ans
+        return len(s) - sum(v for _, v in cnt.most_common(k))
 # @lc code=end
 
