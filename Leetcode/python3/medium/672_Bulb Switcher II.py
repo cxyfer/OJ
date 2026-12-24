@@ -49,8 +49,8 @@ class Solution2:
                 s |= (status[0] ^ status[1]) << 1
             if n >= 3:
                 s |= (status[0] ^ status[2]) << 2
-            if n >= 4:
-                s |= (status[0] ^ status[1] ^ status[3]) << 3
+            # if n >= 4:  # s4 = s1 ^ s2 ^ s3
+            #     s |= (status[0] ^ status[1] ^ status[3]) << 3
             vis.add(s)
         return len(vis)
 
