@@ -362,9 +362,24 @@ const resolveProblemPath = async (problem, ext, skipCategoryPrompt = false) => {
       }
       if (isHost('onlinejudge.org') || isHost('uva.onlinejudge.org')) {
         const titleMatch = name.match(/^(\d+)\s*[-–.]\s*(.+)$/);
-        const fileBase = titleMatch
-          ? `UVA-${titleMatch[1]}_${utils.sanitize(titleMatch[2].trim())}`
-          : utils.sanitize(name.trim() || 'problem');
+        if (titleMatch) {
+          const pid = titleMatch[1];
+          const num = parseInt(pid, 10);
+          const lo1000 = Math.floor(num / 1000) * 1000;
+          const hi1000 = lo1000 + 999;
+          const lo100 = Math.floor(num / 100) * 100;
+          const hi100 = lo100 + 99;
+          const fileBase = `UVA-${pid}_${utils.sanitize(titleMatch[2].trim())}`;
+          return path.join(
+            OJ_ROOT,
+            'UVA',
+            'Problem',
+            `${lo1000}-${hi1000}`,
+            `${lo100}-${hi100}`,
+            `${fileBase}.${ext}`,
+          );
+        }
+        const fileBase = utils.sanitize(name.trim() || 'problem');
         return path.join(OJ_ROOT, 'UVA', '未分類', `${fileBase}.${ext}`);
       }
       if (isHost('usaco.org') || isHost('train.usaco.org')) {
