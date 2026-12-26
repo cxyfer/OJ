@@ -11,7 +11,8 @@ from preImport import *
 # @lc code=start
 class Solution1:
     def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
-        ln = len(nums1) + len(nums2)
+        m, n = len(nums1), len(nums2)
+        k = (m + n + 1) // 2
 
         # 在兩個排序陣列中找出第 k 小的數字
         def kth_smallest(k: int) -> int:
@@ -31,9 +32,9 @@ class Solution1:
                     left = mid + 1
             return left
 
-        if ln & 1:
-            return kth_smallest(ln // 2 + 1)
-        return (kth_smallest(ln // 2) + kth_smallest(ln // 2 + 1)) / 2
+        if (m + n) & 1:
+            return kth_smallest(k)
+        return (kth_smallest(k) + kth_smallest(k + 1)) / 2
 
 
 class Solution2:
@@ -63,7 +64,7 @@ class Solution2:
         return max(al, bl) if (m + n) & 1 else (max(al, bl) + min(ar, br)) / 2
 
 
-Solution = Solution1
-# Solution = Solution2
+# Solution = Solution1
+Solution = Solution2
 # @lc code=end
 
